@@ -39,13 +39,18 @@ export async function fetchAlpacaItems(sinceIso: string): Promise<RawItem[]> {
     }));
 }
 
-// SEC asks automated clients to identify themselves; we use a generic client name.
-const SEC_HEADERS = { "User-Agent": "AnchorlinePilot/1.0 (paper trading student project)", Accept: "application/atom+xml, application/json" };
+
+// SEC asks automated clients to identify themselves with a contact address. It is read from the environment
+// (the pilot mailbox) so it is never written into the public code.
+const secHeaders = () => ({
+  "User-Agent": `AnchorlinePilot/1.0 (paper trading student project; ${process.env.GMAIL_USER ?? "contact unavailable"})`,
+  Accept: "application/atom+xml, application/json",
+});
 
 let tickerByCik: Map<number, string> | null = null;
 async function loadTickers() {
   if (tickerByCik) return tickerByCik;
-  const r = await fetch("https://www.sec.gov/files/company_tickers.json", { headers: SEC_HEADERS });
+  const r = await fetch("https://www.sec.gov/files/company_tickers.json", { headers: secHeaders() });
   if (!r.ok) throw new Error(`SEC tickers ${r.status}`);
   const j = (await r.json()) as Record<string, { cik_str: number; ticker: string }>;
   tickerByCik = new Map(Object.values(j).map((v) => [v.cik_str, v.ticker]));
@@ -55,7 +60,7 @@ async function loadTickers() {
 /** SEC EDGAR current 8-K feed. Only filings whose company maps to a ticker are kept. */
 export async function fetchEdgar8K(count = 40): Promise<RawItem[]> {
   const url = `https://www.sec.gov/cgi-bin/browse-edgar?action=getcurrent&type=8-K&company=&dateb=&owner=include&start=0&count=${count}&output=atom`;
-  const res = await fetch(url, { headers: SEC_HEADERS });
+  const res = await fetch(url, { headers: secHeaders() });
   if (!res.ok) throw new Error(`SEC EDGAR feed ${res.status}`);
   const xml = await res.text();
   const tickers = await loadTickers();
