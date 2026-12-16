@@ -12,15 +12,16 @@ Fill the form from this list. No secret values are stored in this file.
 | System health | https://anchorline-pilot-mesa-e577.vercel.app/health |
 | Code | https://github.com/d88va/anchorline.pilot |
 
-## 2. Paper key pair (read-only proof of the account)
+## 2. Paper key pair
 
-- [ ] Alpaca dashboard, **Paper** account, API keys: generate a **new** key pair for the submission, because the first pair appeared in screenshots earlier. Paste only into the form.
-- [ ] If you regenerate the key pair the running system uses, update `ALPACA_KEY` and `ALPACA_SECRET` in Vercel (Settings, Environment Variables) and redeploy. Check `/api/health` shows `paper_only: true`.
+- [x] Decision: use the **same** Alpaca paper key pair the system already uses (already set in Vercel, nothing to change). Copy the key and secret from the Alpaca dashboard (Paper account, API keys) into the form only.
+- Note: Alpaca paper keys can trade as well as view, so anyone holding them can change the account. That is acceptable here because it is pretend money.
 
 ## 3. Sender email (where Karthik writes to the system)
 
-- [ ] The pilot Gmail address (the value of `GMAIL_USER`). Karthik must send rule changes **from** `squad_1@pg27.mesaschool.co`; anything from another sender is ignored by design.
-- [ ] Reports are sent **to** `REPORT_TO` (`squad_1@pg27.mesaschool.co`).
+- [x] Decision: Karthik writes to the **same pilot Gmail address** the system reads (the value of `GMAIL_USER`). No separate address.
+- [ ] Tell Karthik that address. He must send **from** `squad_1@pg27.mesaschool.co`; mail from any other sender is ignored by design.
+- Reports are sent **to** `REPORT_TO` (`squad_1@pg27.mesaschool.co`).
 
 ## 4. Before you submit
 
