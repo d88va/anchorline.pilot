@@ -1,0 +1,14 @@
+# secrets: never commit
+.env
+.env.*
+!.env.example
+
+node_modules
+.next
+.vercel
+out
+*.tsbuildinfo
+next-env.d.ts
+.DS_Store
+coverage
+preview

@@ -1,0 +1,35 @@
+{
+  "name": "anchorline-pilot",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "test": "vitest run",
+    "alpaca-check": "node --env-file=.env --import ./scripts/dns-fix.mjs --import tsx scripts/alpaca-check.ts",
+    "migrate": "node --env-file=.env --import ./scripts/dns-fix.mjs --import tsx scripts/migrate.ts"
+  },
+  "dependencies": {
+    "@google/genai": "latest",
+    "@neondatabase/serverless": "latest",
+    "imapflow": "latest",
+    "mailparser": "^3.15.5",
+    "next": "latest",
+    "nodemailer": "latest",
+    "react": "latest",
+    "react-dom": "latest",
+    "zod": "latest"
+  },
+  "devDependencies": {
+    "@types/mailparser": "^3.9.0",
+    "@types/node": "latest",
+    "@types/nodemailer": "latest",
+    "@types/react": "latest",
+    "@types/react-dom": "latest",
+    "tsx": "latest",
+    "typescript": "latest",
+    "undici": "^8.14.1",
+    "vitest": "latest"
+  }
+}
