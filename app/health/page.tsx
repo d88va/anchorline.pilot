@@ -1,30 +1,28 @@
 import { getHealth } from "@/lib/health";
+import { Page, Section, Panel, Check } from "../ui";
 
 export const dynamic = "force-dynamic";
+export const metadata = { title: "System health · Anchorline pilot" };
 
 export default async function HealthPage() {
   const h = await getHealth();
-  const row = (label: string, ok: boolean, detail?: string) => (
-    <tr>
-      <td style={{ padding: "6px 16px 6px 0" }}>{label}</td>
-      <td style={{ fontWeight: 600, color: ok ? "#0a7a3d" : "#b3261e" }}>
-        {ok ? "OK" : "PROBLEM"} {detail ? <span style={{ fontWeight: 400, color: "#555" }}>({detail})</span> : null}
-      </td>
-    </tr>
-  );
+  const allOk = h.paper_only && h.database === "ok" && h.missing_env.length === 0;
   return (
-    <main style={{ maxWidth: 560, margin: "40px auto", padding: "0 16px", fontFamily: "system-ui, sans-serif" }}>
-      <h1>Anchorline pilot: health</h1>
-      <table>
-        <tbody>
-          {row("Paper trading only", h.paper_only)}
-          {row("Database", h.database === "ok", h.database)}
-          {row("Environment variables", h.missing_env.length === 0, h.missing_env.length ? `missing: ${h.missing_env.join(", ")}` : undefined)}
-        </tbody>
-      </table>
-      <p>Mode: <b>{h.mode}</b> · Active rules version: <b>{h.active_rules_version ?? "none"}</b></p>
-      <p style={{ color: "#555" }}>Checked at {h.checked_at} (UTC)</p>
-      <p><a href="/">Home</a></p>
-    </main>
+    <Page title="System health" subtitle={allOk ? "Everything the system needs is in place." : "Something needs attention."} mode={`Mode: ${h.mode}`}>
+      <Section id="status" title="Checks">
+        <div className="grid2">
+          <Panel title="Status">
+            <Check ok={h.paper_only} label="Paper trading only" detail={h.paper_only ? "The broker address is Alpaca's paper-trading address." : "The broker address is NOT the paper address. The system will refuse to run."} />
+            <Check ok={h.database === "ok"} label="Database" detail={h.database === "ok" ? "Connected." : `Problem: ${h.database}`} />
+            <Check ok={h.missing_env.length === 0} label="Settings" detail={h.missing_env.length ? `Missing: ${h.missing_env.join(", ")}` : "All required settings are present (values are never shown)."} />
+          </Panel>
+          <Panel title="Details">
+            <p style={{ margin: "0 0 8px" }}>Active rules version: <b>{h.active_rules_version ?? "none"}</b></p>
+            <p style={{ margin: "0 0 8px" }}>Mode: <b>{h.mode}</b></p>
+            <p style={{ margin: 0, color: "#5b6573", fontSize: 14 }}>Checked at {h.checked_at} (UTC)</p>
+          </Panel>
+        </div>
+      </Section>
+    </Page>
   );
 }
