@@ -162,6 +162,9 @@ export async function runMorning() {
     }
   } catch (e) { errors.push(`Report could not be built: ${errMsg(e)}`); }
 
+  // A start-of-day point for the dashboard chart (live runs only).
+  if (!dryRun && equity > 0) { try { await sql`insert into portfolio_snapshots (equity, cash, note) values (${equity}, ${cash}, ${"morning " + m.date})`; } catch { /* chart point is optional */ } }
+
   await finishRun(runId, { status: errors.length ? "completed_with_errors" : "completed", rulesVersionId, itemsSeen: itemsReviewed, candidates: accepted, ordersPlaced, errors });
   return { status: "ok", date: m.date, dryRun, rulesVersionId, itemsReviewed, accepted, ordersPlaced, reportSent, errors };
 }

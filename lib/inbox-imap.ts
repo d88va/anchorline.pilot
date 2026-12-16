@@ -1,3 +1,4 @@
+import { dateStr } from "./dates";
 // Real inbox: IMAP in, SMTP out, Postgres for rules and logs. The decision logic lives in lib/inbox.ts.
 import { ImapFlow } from "imapflow";
 import { simpleParser } from "mailparser";
@@ -39,7 +40,7 @@ export function dbInboxCtx(): InboxCtx {
       return [
         `Status: rules version ${id} are active (max ${rules.max_position_pct}% per stock, hold at most ${rules.max_hold_trading_days} trading days, cash floor ${rules.min_cash_pct}%, trading ${rules.trading_enabled && !rules.liquidate_all ? "on" : "OFF"}).`,
         acct,
-        `Open trades: ${open.length ? open.map((o) => `${o.symbol} x${o.qty} (sell by ${String(o.planned_exit_date).slice(0, 10)})`).join(", ") : "none"}.`,
+        `Open trades: ${open.length ? open.map((o) => `${o.symbol} x${o.qty} (sell by ${dateStr(o.planned_exit_date)})`).join(", ") : "none"}.`,
         `Completed trades: ${done[0].n} (net P&L $${Number(done[0].pnl).toFixed(2)}).`,
       ].join("\n");
     },

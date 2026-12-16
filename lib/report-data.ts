@@ -1,3 +1,4 @@
+import { dateStr } from "./dates";
 // Gathers every number in the evening report from the DATABASE (never from the LLM).
 import { getSql } from "./db";
 import type { ReportData } from "./report";
@@ -26,7 +27,7 @@ export async function gatherReportData(args: { date: string; soldSince: string; 
     select from_addr, subject, class from emails where direction = 'in' and class in ('ignored_untrusted','refused') and created_at > now() - interval '1 day'`;
   const cost = await sql`select coalesce(sum(cost_usd) filter (where created_at > now() - interval '1 day'), 0)::float as today, coalesce(sum(cost_usd), 0)::float as total from llm_calls`;
 
-  const d = (x: unknown) => String(x).slice(0, 10);
+  const d = dateStr;
   const completedN = (completed[0].n as number) ?? 0;
   const target = args.targetTrades ?? 20;
   return {
