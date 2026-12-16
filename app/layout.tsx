@@ -1,4 +1,6 @@
-export const metadata = { title: "Anchorline Capital pilot", description: "Paper-trading news pilot" };
+import "./globals.css";
+
+export const metadata = { title: "Anchorline Capital pilot", description: "News-driven paper trading. Pretend money only." };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
