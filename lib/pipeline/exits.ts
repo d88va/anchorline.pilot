@@ -8,6 +8,7 @@ import { getSql } from "../db";
 import { claimRun, dbRunStore } from "../runs";
 import { loadRules, logDecision, recordOrder, clientOrderId } from "../ledger";
 import { planExits } from "../exits";
+import { processInbox } from "../inbox-imap";
 import { marketToday, finishRun, errMsg } from "./common";
 
 export async function runExits() {
@@ -24,6 +25,10 @@ export async function runExits() {
   let placed = 0, rulesVersionId = 0;
 
   try {
+    // Check the inbox first, so "stop trading" or "sell everything" from Karthik is acted on in this very run.
+    if (process.env.SKIP_INBOX !== "true") {
+      try { await processInbox(); } catch (e) { errors.push(`Inbox check failed: ${errMsg(e)}`); }
+    }
     const loaded = await loadRules();
     rulesVersionId = loaded.id;
     const acct = await alpaca.getAccount();

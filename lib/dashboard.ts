@@ -15,6 +15,8 @@ export type Trade = {
 
 const day = (x: unknown) => (x ? dateStr(x) : null);
 const numOrNull = (x: unknown) => (x === null || x === undefined ? null : Number(x));
+/** The pages are public and must show no email addresses, so any free text is scrubbed before display (the database is untouched). */
+export const hide = (s: string) => s.replace(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g, "[email hidden]");
 
 /** Trading days (Mon-Fri) from a to b, counting b but not a. Good enough for the hold-limit check. */
 export function weekdaysBetween(a: string, b: string): number {
@@ -47,15 +49,15 @@ export async function loadDashboard() {
   ]);
 
   const trades: Trade[] = tradeRows.map((t) => ({
-    id: t.id as number, symbol: t.symbol as string, status: t.status as string, source: t.source as string, reason: t.reason as string,
-    quote: t.evidence_quote as string, url: t.news_url as string, conviction: Number(t.conviction), qty: numOrNull(t.qty),
+    id: t.id as number, symbol: t.symbol as string, status: t.status as string, source: t.source as string, reason: hide(t.reason as string),
+    quote: hide(t.evidence_quote as string), url: t.news_url as string, conviction: Number(t.conviction), qty: numOrNull(t.qty),
     entryDate: day(t.entry_date), exitDate: day(t.exit_date), plannedExit: day(t.planned_exit_date)!,
-    entryPrice: numOrNull(t.entry_price), exitPrice: numOrNull(t.exit_price), pnl: numOrNull(t.pnl_usd), returnPct: numOrNull(t.return_pct), exitReason: (t.exit_reason as string) ?? null,
+    entryPrice: numOrNull(t.entry_price), exitPrice: numOrNull(t.exit_price), pnl: numOrNull(t.pnl_usd), returnPct: numOrNull(t.return_pct), exitReason: t.exit_reason ? hide(t.exit_reason as string) : null,
   }));
 
   const rulesVersions = ruleRows.map((r) => ({
     id: r.id as number, effectiveFrom: new Date(r.effective_from as string), byKarthik: !!r.source_email_id,
-    rules: { ...DEFAULT_RULES, ...(r.rules as Partial<Rules>) } as Rules, note: (r.note as string) ?? "", rawText: (r.raw_text as string) ?? "",
+    rules: { ...DEFAULT_RULES, ...(r.rules as Partial<Rules>) } as Rules, note: hide((r.note as string) ?? ""), rawText: hide((r.raw_text as string) ?? ""),
   }));
   const currentRules = rulesVersions[0]?.rules ?? DEFAULT_RULES;
 
@@ -88,10 +90,10 @@ export async function loadDashboard() {
     equity, cash, cashPct, pnl: equity - START_EQUITY, pnlPct: ((equity - START_EQUITY) / START_EQUITY) * 100, snapshots,
     trades, open, closed, completed: closed.length, target: TARGET_TRADES, winRate: closed.length ? (wins.length / closed.length) * 100 : null, best, worst,
     rulesVersions, currentRules, sources, trustHist: trustHist.map((h) => ({ at: new Date(h.created_at as string), name: h.name as string, before: Number(h.before), after: Number(h.after) })),
-    decisions: decisions.map((d) => ({ at: new Date(d.created_at as string), symbol: (d.symbol as string) ?? "", action: d.action as string, reason: d.reason as string })),
-    emails: emails.map((e) => ({ at: new Date(e.created_at as string), cls: (e.class as string) ?? "", action: (e.action_taken as string) ?? "" })),
+    decisions: decisions.map((d) => ({ at: new Date(d.created_at as string), symbol: (d.symbol as string) ?? "", action: d.action as string, reason: hide(d.reason as string) })),
+    emails: emails.map((e) => ({ at: new Date(e.created_at as string), cls: (e.class as string) ?? "", action: hide((e.action_taken as string) ?? "") })),
     runs: runs.map((r) => ({ key: r.run_key as string, type: r.type as string, status: r.status as string, at: new Date(r.started_at as string), items: r.items_seen as number,
-      candidates: r.candidates as number, orders: r.orders_placed as number, tokens: (r.tokens_in as number) + (r.tokens_out as number), cost: Number(r.cost), errors: (r.errors as string[]) ?? [] })),
+      candidates: r.candidates as number, orders: r.orders_placed as number, tokens: (r.tokens_in as number) + (r.tokens_out as number), cost: Number(r.cost), errors: ((r.errors as string[]) ?? []).map(hide) })),
     costByDay: costByDay.map((c) => ({ day: c.day as string, cost: Number(c.cost), tokens: Number(c.tokens) })),
     totalCost: costByDay.reduce((s, c) => s + Number(c.cost), 0),
     families: families.map((f) => ({ id: f.id as number, name: f.name as string, share: Number(f.share) })),
